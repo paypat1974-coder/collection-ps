@@ -154,6 +154,9 @@ select{appearance:none;border:1px solid var(--line);background:#fff url("data:im
   .book{box-shadow:0 20px 40px -18px rgba(11,31,77,.45),0 0 0 4px #0b2a72}
 }
 @media(prefers-reduced-motion:reduce){.leaf{transition:none}}
+.consb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px;padding:0 12px}
+.consb button{border:2px solid transparent;cursor:pointer;opacity:.6;font:inherit}
+.consb button.on{opacity:1;border-color:#ff7a1a;box-shadow:0 0 0 3px rgba(255,122,26,.25)}
 /* ---- coverflow ---- */
 .flow{background:radial-gradient(120% 80% at 50% 0%,#1d3f8f 0%,#0a1638 55%,#050a1c 100%);border-radius:22px;padding:16px 0 18px;color:#fff;overflow:hidden}
 .flow .az{flex-direction:row;overflow-x:auto;padding:0 14px 8px;justify-content:safe center;-webkit-overflow-scrolling:touch}
@@ -284,7 +287,7 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14
   <form class="box" id="lForm">
     <div class="logo"><svg class="i"><use href="#i-pad"/></svg></div>
     <h2 style="margin:0">Ma collection</h2>
-    <p class="msg" style="margin-top:4px">v3.1 · connecte-toi pour ouvrir ta collection</p>
+    <p class="msg" style="margin-top:4px">v3.2 · connecte-toi pour ouvrir ta collection</p>
     <label class="l" for="lE">Adresse e-mail</label><input id="lE" type="email" autocomplete="username" required>
     <label class="l" for="lP">Mot de passe</label><input id="lP" type="password" autocomplete="current-password" required>
     <p class="msg err" id="lErr"></p>
@@ -296,7 +299,7 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14
 <header class="hero"><div class="hin">
   <div class="hrow">
     <div class="logo"><svg class="i"><use href="#i-pad"/></svg></div>
-    <div><h1>Ma collection</h1><div class="ver">v3.1</div></div>
+    <div><h1>Ma collection</h1><div class="ver">v3.2</div></div>
     <span class="sp"></span>
     <button class="ghostw" id="logout" aria-label="Déconnexion"><svg class="i"><use href="#i-out"/></svg><span class="lbl">Déconnexion</span></button>
   </div>
@@ -465,6 +468,7 @@ function buildPages(L,pl){
   const per=9,mode=$('#sM').value,C=$('#sC').value,P=[];
   for(const p of (C==='all'?CONS:[C])){
     const R=L.filter(x=>x.plateforme===p);if(!R.length)continue;
+    if(bk.wide&&P.length%2)P.push({blank:true,p:P[P.length-1].p,items:[],letters:[],label:'',sub:''});
     if(mode==='lettre'){
       const gr={};for(const x of R){const k=letterOf(x.titre);(gr[k]=gr[k]||[]).push(x)}
       for(const k of LET)if(gr[k])for(let i=0;i<gr[k].length;i+=per)P.push({p,label:k==='#'?'0-9':k,sub:i?'suite':`${gr[k].length} jeu${gr[k].length>1?'x':''}`,items:gr[k].slice(i,i+per),letters:[k]});
@@ -477,7 +481,7 @@ function buildPages(L,pl){
 }
 function pageHTML(i,side){
   const pg=bk.pages[i],cls='pg '+(side||'');
-  if(!pg)return`<div class="${cls}"><div class="pgblank">${i>=bk.pages.length&&bk.pages.length?'FIN':''}</div></div>`;
+  if(!pg||pg.blank)return`<div class="${cls}"><div class="pgblank">${i>=bk.pages.length&&bk.pages.length?'FIN':''}</div></div>`;
   return`<div class="${cls}"><div class="pgh"><b>${esc(pg.label)}</b><span>${esc(pg.sub)}</span><em class="${ck(pg.p)}">${pg.p}</em></div>
   <div class="pgg">${pg.items.map(x=>`<button class="pgi" data-id="${x.id}" title="${esc(x.titre)}">${coverHTML(x)}<span class="numw"><span class="num">n°${bk.pl[x.id]}</span></span><small>${esc(x.titre)}</small></button>`).join('')}</div>
   <div class="pgf">${i+1} / ${bk.pages.length}</div></div>`;
@@ -487,7 +491,8 @@ function renderBook(L,pl){
   const key=$('#sC').value+$('#sM').value+$('#sF').value+norm($('#q').value)+bk.wide;
   bk.pages=buildPages(L,pl);if(key!==bk.key){bk.idx=0;bk.key=key}
   const st=bk.wide?2:1;bk.idx=Math.max(0,Math.min(bk.idx,Math.floor(Math.max(0,bk.pages.length-1)/st)*st));
-  $('#list').innerHTML=`<div class="bk"><div class="bkrow">
+  const cs=[...new Set(bk.pages.map(p=>p.p))];
+  $('#list').innerHTML=`<div class="bk">${cs.length>1?`<nav class="consb" id="csb">${cs.map(p=>`<button class="badge ${ck(p)}" data-bc="${p}">${p}</button>`).join('')}</nav>`:''}<div class="bkrow">
     <button class="turn" id="bkP" aria-label="Page précédente">${ic('x').replace('#i-x','#i-prev')}</button>
     <div class="book${bk.wide?'':' one'}" id="book"></div>
     <button class="turn" id="bkN" aria-label="Page suivante">${ic('x').replace('#i-x','#i-next')}</button>
@@ -501,7 +506,8 @@ function drawBook(){
   const st=bk.wide?2:1,n=bk.pages.length;
   $('#bkP').disabled=i<=0;$('#bkN').disabled=i+st>=n;
   const here=new Set([...(bk.pages[i]?.letters||[]),...(bk.wide?(bk.pages[i+1]?.letters||[]):[])]);
-  const has=new Set(bk.pages.flatMap(p=>p.letters));
+  const cp=bk.pages[i]?.p,has=new Set(bk.pages.filter(p=>p.p===cp).flatMap(p=>p.letters));
+  $$('#csb button').forEach(b=>b.classList.toggle('on',b.dataset.bc===cp));
   $$('#az button').forEach(x=>{x.disabled=!has.has(x.dataset.k);x.classList.toggle('on',here.has(x.dataset.k))});
   $('#bkF').textContent=n?(bk.wide?`Pages ${i+1}${i+1<n?'–'+(i+2):''} sur ${n}`:`Page ${i+1} sur ${n}`)+' · glisse ou utilise les flèches pour tourner les pages':'';
   const on=$('#az button.on');if(on&&!bk.wide)on.scrollIntoView({inline:'center',block:'nearest'});
@@ -532,7 +538,8 @@ function goPage(target){
 function turn(d){goPage(bk.idx+d*(bk.wide?2:1))}
 $('#list').addEventListener('click',e=>{
   if(e.target.closest('#bkP'))return turn(-1);if(e.target.closest('#bkN'))return turn(1);
-  const k=e.target.closest('#az button');if(k){const i=bk.pages.findIndex(p=>p.letters.includes(k.dataset.k));if(i>=0)goPage(i)}
+  const c=e.target.closest('[data-bc]');if(c){const i=bk.pages.findIndex(p=>p.p===c.dataset.bc);if(i>=0)goPage(i);return}
+  const k=e.target.closest('#az button');if(k){const cp=bk.pages[bk.idx]?.p;let i=bk.pages.findIndex(p=>p.p===cp&&p.letters.includes(k.dataset.k));if(i<0)i=bk.pages.findIndex(p=>p.letters.includes(k.dataset.k));if(i>=0)goPage(i)}
 },true);
 let tx=null,ty=null;
 $('#list').addEventListener('touchstart',e=>{if(!e.target.closest('#book'))return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
@@ -547,8 +554,8 @@ function renderFlow(L,pl){
   const key=$('#sC').value+$('#sF').value+norm($('#q').value);
   if(key!==fl.key){fl.ci=0;fl.key=key}
   fl.L=L;fl.pl=pl;fl.ci=Math.max(0,Math.min(fl.ci,L.length-1));
-  const has=new Set(L.map(x=>letterOf(x.titre)));
-  $('#list').innerHTML=`<div class="flow"><nav class="az" id="azf">${LET.map(k=>`<button data-fk="${k}"${has.has(k)?'':' disabled'}>${k}</button>`).join('')}</nav>
+  const cs=CONS.filter(p=>L.some(x=>x.plateforme===p));
+  $('#list').innerHTML=`<div class="flow">${cs.length>1?`<nav class="consb" id="csf">${cs.map(p=>`<button class="badge ${ck(p)}" data-fc="${p}">${p}</button>`).join('')}</nav>`:''}<nav class="az" id="azf">${LET.map(k=>`<button data-fk="${k}">${k}</button>`).join('')}</nav>
     <div class="stage" id="stage" style="--fw:${fw()}px">${L.map((x,i)=>`<button class="fi" data-fi="${i}" aria-label="${esc(x.titre)}"><div class="cov ${ck(x.plateforme)}" data-src="${esc(x.img_url||'')}">${x.img_url?'':`<div class="ph"><em>${x.plateforme}</em><span>${esc(x.titre)}</span></div>`}</div></button>`).join('')}</div>
     <div class="ftit" id="ftit"></div>
     <div class="fctl"><button class="turn" id="fP" aria-label="Précédent">${ic('x').replace('#i-x','#i-prev')}</button><input type="range" id="fR" min="0" max="${Math.max(0,L.length-1)}" value="${fl.ci}" aria-label="Défiler"><button class="turn" id="fN" aria-label="Suivant">${ic('x').replace('#i-x','#i-next')}</button></div></div>`;
@@ -566,7 +573,9 @@ function drawFlow(){
   });
   const x=fl.L[ci],k=x?letterOf(x.titre):'';
   $('#ftit').innerHTML=x?`<h3>${esc(x.titre)}</h3><div class="m"><span class="badge ${ck(x.plateforme)}" style="padding:3px 8px;font-size:12px">${x.plateforme}</span><span>place n°${fl.pl[x.id]}</span><span>${esc(x.format)}</span><span>${ci+1} / ${fl.L.length}</span></div>`:'<p style="opacity:.7">Aucun jeu à afficher.</p>';
-  $$('#azf button').forEach(b=>b.classList.toggle('on',b.dataset.fk===k));
+  const cp=x?x.plateforme:'',hasL=new Set(fl.L.filter(y=>y.plateforme===cp).map(y=>letterOf(y.titre)));
+  $$('#azf button').forEach(b=>{b.disabled=!hasL.has(b.dataset.fk);b.classList.toggle('on',b.dataset.fk===k)});
+  $$('#csf button').forEach(b=>b.classList.toggle('on',b.dataset.fc===cp));
   const on=$('#azf button.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
   $('#fR').value=ci;$('#fP').disabled=ci<=0;$('#fN').disabled=ci>=fl.L.length-1;
 }
@@ -575,7 +584,8 @@ function zoom(id){const x=games.find(y=>y.id===id);if(!x)return;curId=id;$('#zIm
 $('#zDet').addEventListener('click',()=>openDet(curId));
 $('#list').addEventListener('click',e=>{
   if(!e.target.closest('.flow'))return;e.stopPropagation();
-  const k=e.target.closest('[data-fk]');if(k){const i=fl.L.findIndex(x=>letterOf(x.titre)===k.dataset.fk);if(i>=0)flowGo(i);return}
+  const c=e.target.closest('[data-fc]');if(c){const i=fl.L.findIndex(x=>x.plateforme===c.dataset.fc);if(i>=0)flowGo(i);return}
+  const k=e.target.closest('[data-fk]');if(k){const cp=fl.L[fl.ci]?.plateforme;let i=fl.L.findIndex(x=>x.plateforme===cp&&letterOf(x.titre)===k.dataset.fk);if(i<0)i=fl.L.findIndex(x=>letterOf(x.titre)===k.dataset.fk);if(i>=0)flowGo(i);return}
   if(e.target.closest('#fP'))return flowGo(fl.ci-1);if(e.target.closest('#fN'))return flowGo(fl.ci+1);
   const f=e.target.closest('.fi');if(f){const i=+f.dataset.fi;if(i===fl.ci)zoom(fl.L[i].id);else flowGo(i)}
 },true);
