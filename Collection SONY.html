@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Collection">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0b2a72">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-512.png">
+<link rel="manifest" href="manifest.json">
 <title>Ma collection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
@@ -146,6 +154,39 @@ select{appearance:none;border:1px solid var(--line);background:#fff url("data:im
   .book{box-shadow:0 20px 40px -18px rgba(11,31,77,.45),0 0 0 4px #0b2a72}
 }
 @media(prefers-reduced-motion:reduce){.leaf{transition:none}}
+/* ---- coverflow ---- */
+.flow{background:radial-gradient(120% 80% at 50% 0%,#1d3f8f 0%,#0a1638 55%,#050a1c 100%);border-radius:22px;padding:16px 0 18px;color:#fff;overflow:hidden}
+.flow .az{flex-direction:row;overflow-x:auto;padding:0 14px 8px;justify-content:safe center;-webkit-overflow-scrolling:touch}
+.flow .az button{flex:none;width:30px;min-height:34px;border-radius:9px;font-size:13px;background:rgba(255,255,255,.12);box-shadow:none}
+.flow .az button.on{background:linear-gradient(180deg,#ff8a2a,#ff6a00);width:30px}
+.flow .az button:disabled{background:rgba(255,255,255,.04);color:rgba(255,255,255,.25)}
+.stage{position:relative;height:clamp(330px,52vw,470px);perspective:1100px;perspective-origin:50% 40%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fi{position:absolute;left:50%;top:6%;width:var(--fw);transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s;cursor:pointer;background:none;border:0;padding:0}
+.fi .cov{width:var(--fw);height:calc(var(--fw)*4/3);border-radius:8px;-webkit-box-reflect:below 4px linear-gradient(transparent 62%,rgba(255,255,255,.32));box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.fi .cov::after{background:linear-gradient(115deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 35%)}
+.ftit{text-align:center;padding:0 16px;min-height:76px}
+.ftit h3{margin:0 0 6px;font-size:clamp(19px,2.6vw,26px);line-height:1.15}
+.ftit .m{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:14px;opacity:.85;align-items:center}
+.fctl{display:flex;align-items:center;gap:12px;padding:6px clamp(14px,4vw,40px) 0}
+.fctl .turn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;box-shadow:none;flex:none}
+.fctl input[type=range]{flex:1;accent-color:#ff7a1a;height:28px}
+/* ---- grandes jaquettes ---- */
+.bigw{padding:18px clamp(12px,2.5vw,26px) 10px}
+.bigg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px 22px;align-items:start}
+.bigc{position:relative;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-align:left}
+.bigc .cov{width:100%;height:auto;aspect-ratio:3/4;border-radius:10px;-webkit-box-reflect:unset;box-shadow:0 16px 28px -12px rgba(11,31,77,.5);transition:transform .2s}
+@media(hover:hover){.bigc:hover .cov{transform:translateY(-4px)}}
+.bigc .ph{font-size:16px;padding:14px}
+.bigc b{display:block;margin-top:10px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.bigc small{color:var(--mute);font-size:13px}
+/* ---- zoom ---- */
+.modal.zoom{align-items:center!important;padding:14px!important;background:rgba(3,8,20,.88)}
+.zbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%}
+.zbox .cov{width:auto;height:min(76vh,calc(92vw*4/3));aspect-ratio:3/4;max-width:92vw;border-radius:12px;-webkit-box-reflect:unset;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.zbox .ph{font-size:24px;padding:24px}
+.zbox .x{position:fixed;top:14px;right:14px}
+.zbox h3{margin:0;color:#fff;text-align:center;font-size:20px}
+@media(max-width:600px){.bigg{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.bigc b{font-size:14px}}
 /* ---- liste ---- */
 .rows{padding:6px 10px}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px;border-radius:14px;cursor:pointer}
@@ -243,7 +284,7 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14
   <form class="box" id="lForm">
     <div class="logo"><svg class="i"><use href="#i-pad"/></svg></div>
     <h2 style="margin:0">Ma collection</h2>
-    <p class="msg" style="margin-top:4px">v3.0 · connecte-toi pour ouvrir ta collection</p>
+    <p class="msg" style="margin-top:4px">v3.1 · connecte-toi pour ouvrir ta collection</p>
     <label class="l" for="lE">Adresse e-mail</label><input id="lE" type="email" autocomplete="username" required>
     <label class="l" for="lP">Mot de passe</label><input id="lP" type="password" autocomplete="current-password" required>
     <p class="msg err" id="lErr"></p>
@@ -255,7 +296,7 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14
 <header class="hero"><div class="hin">
   <div class="hrow">
     <div class="logo"><svg class="i"><use href="#i-pad"/></svg></div>
-    <div><h1>Ma collection</h1><div class="ver">v3.0</div></div>
+    <div><h1>Ma collection</h1><div class="ver">v3.1</div></div>
     <span class="sp"></span>
     <button class="ghostw" id="logout" aria-label="Déconnexion"><svg class="i"><use href="#i-out"/></svg><span class="lbl">Déconnexion</span></button>
   </div>
@@ -268,7 +309,7 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14
   <div class="tools">
     <label class="sel"><span>Console</span><select id="sC"><option value="all">Toutes</option><option value="PS5">PS5</option><option value="PS4">PS4</option><option value="Switch 2">Switch 2</option><option value="Switch">Switch</option></select></label>
     <label class="sel"><span>Afficher</span><select id="sF"><option value="all">Tous</option><option value="dup">Doublons</option><option value="both">Sur plusieurs consoles</option><option value="nocov">Sans jaquette</option></select></label>
-    <label class="sel"><span>Vue</span><select id="sV"><option value="book">Livre</option><option value="shelf">Vitrine</option><option value="list">Liste</option></select></label>
+    <label class="sel"><span>Vue</span><select id="sV"><option value="book">Livre</option><option value="flow">Coverflow</option><option value="big">En grand</option><option value="shelf">Vitrine</option><option value="list">Liste</option></select></label>
     <label class="sel" id="selM"><span>Pages</span><select id="sM"><option value="lettre">Par lettre</option><option value="suite">Tout à la suite</option></select></label>
     <span class="sp" style="flex:1"></span>
     <button class="btn light" id="base"><svg class="i"><use href="#i-db"/></svg>Base de jeux</button>
@@ -324,6 +365,11 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14
   <p class="msg" id="bMsg"></p>
   <div class="foot"><button class="btn light" id="bStop" hidden>Arrêter</button></div>
 </div></div>
+<div class="modal zoom" id="mZoom"><div class="zbox">
+  <button class="x" data-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
+  <div id="zImg"></div><h3 id="zTit"></h3>
+  <div class="foot" style="margin:0;justify-content:center"><button class="btn light" id="zDet">Voir la fiche</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -350,7 +396,7 @@ function open(id){close();$(id).classList.add('on')}
 async function start(){
   if(!window.supabase){document.body.innerHTML='<p style="padding:20px">Impossible de charger la page. Vérifie ta connexion internet.</p>';return}
   sb=window.supabase.createClient(SB_URL,SB_KEY);
-  if(pref('ver')!=='2.5'){pref('V','book');pref('ver','2.5')}
+  if(!pref('ver')){pref('V','book');pref('ver','3.1')}
   for(const k of ['C','F','V','M']){const v=pref(k);if(v&&[...$('#s'+k).options].some(o=>o.value===v))$('#s'+k).value=v}
   const {data}=await sb.auth.getSession();
   sb.auth.onAuthStateChange((_e,s)=>{const u=s?.user||null;if(!!u!==!!user){user=u;show()}});
@@ -387,6 +433,8 @@ function render(){
   const tags=x=>{const f=flags(x,g);return(f.dup?'<span class="flag dup">Doublon</span>':f.both?`<span class="flag both">${f.cons}</span>`:'')};
   $('#selM').hidden=V!=='book';
   if(V==='book'){renderBook(L,pl,tags);answer(g);return}
+  if(V==='flow'){renderFlow(L,pl);answer(g);return}
+  if(V==='big'){renderBig(L,pl,g);answer(g);return}
   if(V==='shelf'){
     box.innerHTML=CONS.map(p=>{const R=L.filter(x=>x.plateforme===p);if(!R.length)return'';
       return`<section class="rayon"><div class="rh"><span class="badge ${ck(p)}">${p}</span><h2>Rayon ${p}</h2><small>${R.length} jeu${R.length>1?'x':''}</small></div>
@@ -492,6 +540,60 @@ $('#list').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.change
 document.addEventListener('keydown',e=>{if($('#sV').value!=='book'||document.querySelector('.modal.on')||e.target.matches('input,select'))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if($('#sV').value==='book'&&matchMedia('(min-width:900px)').matches!==bk.wide)render()},200)});
 
+/* ---------- coverflow ---------- */
+const fl={L:[],ci:0,pl:{},key:''};
+function fw(){return Math.round(Math.min(Math.max(innerWidth*.42,150),250))}
+function renderFlow(L,pl){
+  const key=$('#sC').value+$('#sF').value+norm($('#q').value);
+  if(key!==fl.key){fl.ci=0;fl.key=key}
+  fl.L=L;fl.pl=pl;fl.ci=Math.max(0,Math.min(fl.ci,L.length-1));
+  const has=new Set(L.map(x=>letterOf(x.titre)));
+  $('#list').innerHTML=`<div class="flow"><nav class="az" id="azf">${LET.map(k=>`<button data-fk="${k}"${has.has(k)?'':' disabled'}>${k}</button>`).join('')}</nav>
+    <div class="stage" id="stage" style="--fw:${fw()}px">${L.map((x,i)=>`<button class="fi" data-fi="${i}" aria-label="${esc(x.titre)}"><div class="cov ${ck(x.plateforme)}" data-src="${esc(x.img_url||'')}">${x.img_url?'':`<div class="ph"><em>${x.plateforme}</em><span>${esc(x.titre)}</span></div>`}</div></button>`).join('')}</div>
+    <div class="ftit" id="ftit"></div>
+    <div class="fctl"><button class="turn" id="fP" aria-label="Précédent">${ic('x').replace('#i-x','#i-prev')}</button><input type="range" id="fR" min="0" max="${Math.max(0,L.length-1)}" value="${fl.ci}" aria-label="Défiler"><button class="turn" id="fN" aria-label="Suivant">${ic('x').replace('#i-x','#i-next')}</button></div></div>`;
+  drawFlow();
+}
+function drawFlow(){
+  const st=$('#stage');if(!st)return;const W=fw(),ci=fl.ci;st.style.setProperty('--fw',W+'px');
+  st.querySelectorAll('.fi').forEach(el=>{
+    const i=+el.dataset.fi,d=i-ci,a=Math.abs(d),s=Math.sign(d);
+    if(a>9){el.style.opacity='0';el.style.pointerEvents='none';el.style.transform=`translateX(calc(-50% + ${s*W*2.6}px)) rotateY(${-s*62}deg)`;return}
+    el.style.opacity='1';el.style.pointerEvents='';el.style.zIndex=String(100-a);
+    const x=d===0?0:s*(W*.62+(a-1)*W*.26);
+    el.style.transform=d===0?'translateX(-50%) translateZ(90px)':`translateX(calc(-50% + ${x}px)) rotateY(${-s*62}deg) translateZ(-40px)`;
+    const c=el.querySelector('.cov');if(a<=10&&c.dataset.src&&!c.querySelector('img'))c.insertAdjacentHTML('afterbegin',`<img src="${c.dataset.src}" alt="" referrerpolicy="no-referrer">`);
+  });
+  const x=fl.L[ci],k=x?letterOf(x.titre):'';
+  $('#ftit').innerHTML=x?`<h3>${esc(x.titre)}</h3><div class="m"><span class="badge ${ck(x.plateforme)}" style="padding:3px 8px;font-size:12px">${x.plateforme}</span><span>place n°${fl.pl[x.id]}</span><span>${esc(x.format)}</span><span>${ci+1} / ${fl.L.length}</span></div>`:'<p style="opacity:.7">Aucun jeu à afficher.</p>';
+  $$('#azf button').forEach(b=>b.classList.toggle('on',b.dataset.fk===k));
+  const on=$('#azf button.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  $('#fR').value=ci;$('#fP').disabled=ci<=0;$('#fN').disabled=ci>=fl.L.length-1;
+}
+function flowGo(i){i=Math.max(0,Math.min(i,fl.L.length-1));if(i!==fl.ci){fl.ci=i;drawFlow()}}
+function zoom(id){const x=games.find(y=>y.id===id);if(!x)return;curId=id;$('#zImg').innerHTML=coverHTML(x).replace(' loading="lazy"','');$('#zTit').textContent=x.titre;open('#mZoom')}
+$('#zDet').addEventListener('click',()=>openDet(curId));
+$('#list').addEventListener('click',e=>{
+  if(!e.target.closest('.flow'))return;e.stopPropagation();
+  const k=e.target.closest('[data-fk]');if(k){const i=fl.L.findIndex(x=>letterOf(x.titre)===k.dataset.fk);if(i>=0)flowGo(i);return}
+  if(e.target.closest('#fP'))return flowGo(fl.ci-1);if(e.target.closest('#fN'))return flowGo(fl.ci+1);
+  const f=e.target.closest('.fi');if(f){const i=+f.dataset.fi;if(i===fl.ci)zoom(fl.L[i].id);else flowGo(i)}
+},true);
+$('#list').addEventListener('input',e=>{if(e.target.id==='fR')flowGo(+e.target.value)});
+let fx=null,fy=null;
+$('#list').addEventListener('touchstart',e=>{if(!e.target.closest('#stage'))return;fx=e.touches[0].clientX;fy=e.touches[0].clientY},{passive:true});
+$('#list').addEventListener('touchend',e=>{if(fx===null)return;const dx=e.changedTouches[0].clientX-fx,dy=e.changedTouches[0].clientY-fy;fx=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){const n=Math.max(1,Math.round(Math.abs(dx)/(fw()*.35)));flowGo(fl.ci+(dx<0?n:-n))}},{passive:true});
+document.addEventListener('keydown',e=>{if($('#sV').value!=='flow'||document.querySelector('.modal.on')||e.target.matches('input:not([type=range]),select'))return;if(e.key==='ArrowRight'){e.preventDefault();flowGo(fl.ci+1)}if(e.key==='ArrowLeft'){e.preventDefault();flowGo(fl.ci-1)}});
+addEventListener('resize',()=>{if($('#sV').value==='flow')drawFlow()});
+
+/* ---------- grandes jaquettes ---------- */
+function renderBig(L,pl,g){
+  $('#list').innerHTML=CONS.map(p=>{const R=L.filter(x=>x.plateforme===p);if(!R.length)return'';
+    return`<section class="bigw"><div class="rh"><span class="badge ${ck(p)}">${p}</span><h2>${p}</h2><small>${R.length} jeu${R.length>1?'x':''}</small></div>
+    <div class="bigg">${R.map(x=>{const f=flags(x,g);return`<button class="bigc" data-zoom="${x.id}"><span class="num">n°${pl[x.id]}</span>${f.dup?'<span class="flag dup">Doublon</span>':f.both?`<span class="flag both">${f.cons}</span>`:''}${coverHTML(x)}<b>${esc(x.titre)}</b><small>${esc(x.format)}${x.prix!=null?' · '+eur(x.prix):''}</small></button>`}).join('')}</div></section>`}).join('');
+}
+$('#list').addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();zoom(z.dataset.zoom)}},true);
+
 /* ---------- fiche ---------- */
 function openDet(id){
   const x=games.find(y=>y.id===id);if(!x)return;curId=id;const {pl}=places(),f=flags(x,groups());
@@ -501,6 +603,7 @@ function openDet(id){
     <dt>Prix payé</dt><dd>${x.prix!=null?eur(x.prix):'—'}</dd><dt>Acheté le</dt><dd>${fdate(x.date_achat)||'—'}</dd>${x.note?`<dt>Remarque</dt><dd>${esc(x.note)}</dd>`:''}</dl></div>`;
   open('#mDet');
 }
+$('#dBody').addEventListener('click',e=>{if(e.target.closest('.cov'))zoom(curId)});
 $('#dEd').addEventListener('click',()=>openForm(games.find(y=>y.id===curId)));
 $('#dDel').addEventListener('click',()=>{const x=games.find(y=>y.id===curId);if(!x)return;$('#dTxt').textContent=`${x.titre} — ${x.plateforme} ${x.format}`;open('#mDel')});
 
