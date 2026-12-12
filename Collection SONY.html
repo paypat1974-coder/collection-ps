@@ -164,6 +164,7 @@ select{appearance:none;border:1px solid var(--line);background:#fff url("data:im
 .flow .az button.on{background:linear-gradient(180deg,#ff8a2a,#ff6a00);width:30px}
 .flow .az button:disabled{background:rgba(255,255,255,.04);color:rgba(255,255,255,.25)}
 .stage{position:relative;height:clamp(330px,52vw,470px);perspective:1100px;perspective-origin:50% 40%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage.drag .fi{transition:none}.fi img{-webkit-user-drag:none;pointer-events:none}
 .fi{position:absolute;left:50%;top:6%;width:var(--fw);transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s;cursor:pointer;background:none;border:0;padding:0}
 .fi .cov{width:var(--fw);height:calc(var(--fw)*4/3);border-radius:8px;-webkit-box-reflect:below 4px linear-gradient(transparent 62%,rgba(255,255,255,.32));box-shadow:0 20px 40px rgba(0,0,0,.5)}
 .fi .cov::after{background:linear-gradient(115deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 35%)}
@@ -287,7 +288,7 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14
   <form class="box" id="lForm">
     <div class="logo"><svg class="i"><use href="#i-pad"/></svg></div>
     <h2 style="margin:0">Ma collection</h2>
-    <p class="msg" style="margin-top:4px">v3.2 · connecte-toi pour ouvrir ta collection</p>
+    <p class="msg" style="margin-top:4px">v3.3 · connecte-toi pour ouvrir ta collection</p>
     <label class="l" for="lE">Adresse e-mail</label><input id="lE" type="email" autocomplete="username" required>
     <label class="l" for="lP">Mot de passe</label><input id="lP" type="password" autocomplete="current-password" required>
     <p class="msg err" id="lErr"></p>
@@ -299,7 +300,7 @@ label.l{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14
 <header class="hero"><div class="hin">
   <div class="hrow">
     <div class="logo"><svg class="i"><use href="#i-pad"/></svg></div>
-    <div><h1>Ma collection</h1><div class="ver">v3.2</div></div>
+    <div><h1>Ma collection</h1><div class="ver">v3.3</div></div>
     <span class="sp"></span>
     <button class="ghostw" id="logout" aria-label="Déconnexion"><svg class="i"><use href="#i-out"/></svg><span class="lbl">Déconnexion</span></button>
   </div>
@@ -561,25 +562,28 @@ function renderFlow(L,pl){
     <div class="fctl"><button class="turn" id="fP" aria-label="Précédent">${ic('x').replace('#i-x','#i-prev')}</button><input type="range" id="fR" min="0" max="${Math.max(0,L.length-1)}" value="${fl.ci}" aria-label="Défiler"><button class="turn" id="fN" aria-label="Suivant">${ic('x').replace('#i-x','#i-next')}</button></div></div>`;
   drawFlow();
 }
-function drawFlow(){
-  const st=$('#stage');if(!st)return;const W=fw(),ci=fl.ci;st.style.setProperty('--fw',W+'px');
+function placeCovers(pos){
+  const st=$('#stage');if(!st)return;const W=fw();st.style.setProperty('--fw',W+'px');
   st.querySelectorAll('.fi').forEach(el=>{
-    const i=+el.dataset.fi,d=i-ci,a=Math.abs(d),s=Math.sign(d);
-    if(a>9){el.style.opacity='0';el.style.pointerEvents='none';el.style.transform=`translateX(calc(-50% + ${s*W*2.6}px)) rotateY(${-s*62}deg)`;return}
-    el.style.opacity='1';el.style.pointerEvents='';el.style.zIndex=String(100-a);
-    const x=d===0?0:s*(W*.62+(a-1)*W*.26);
-    el.style.transform=d===0?'translateX(-50%) translateZ(90px)':`translateX(calc(-50% + ${x}px)) rotateY(${-s*62}deg) translateZ(-40px)`;
-    const c=el.querySelector('.cov');if(a<=10&&c.dataset.src&&!c.querySelector('img'))c.insertAdjacentHTML('afterbegin',`<img src="${c.dataset.src}" alt="" referrerpolicy="no-referrer">`);
+    const i=+el.dataset.fi,d=i-pos,a=Math.abs(d),s=Math.sign(d),u=Math.min(a,1);
+    if(a>10){el.style.opacity='0';el.style.pointerEvents='none';el.style.transform=`translateX(calc(-50% + ${s*W*2.9}px)) rotateY(${-s*62}deg) translateZ(-40px)`;return}
+    el.style.opacity='1';el.style.pointerEvents='';el.style.zIndex=String(1000-Math.round(a*10));
+    const x=s*(u*W*.62+Math.max(0,a-1)*W*.26);
+    el.style.transform=`translateX(calc(-50% + ${x}px)) rotateY(${-s*u*62}deg) translateZ(${90-130*u}px)`;
+    const c=el.querySelector('.cov');if(a<=11&&c.dataset.src&&!c.querySelector('img'))c.insertAdjacentHTML('afterbegin',`<img src="${c.dataset.src}" alt="" draggable="false" referrerpolicy="no-referrer">`);
   });
+}
+function flowInfo(ci){
   const x=fl.L[ci],k=x?letterOf(x.titre):'';
   $('#ftit').innerHTML=x?`<h3>${esc(x.titre)}</h3><div class="m"><span class="badge ${ck(x.plateforme)}" style="padding:3px 8px;font-size:12px">${x.plateforme}</span><span>place n°${fl.pl[x.id]}</span><span>${esc(x.format)}</span><span>${ci+1} / ${fl.L.length}</span></div>`:'<p style="opacity:.7">Aucun jeu à afficher.</p>';
   const cp=x?x.plateforme:'',hasL=new Set(fl.L.filter(y=>y.plateforme===cp).map(y=>letterOf(y.titre)));
   $$('#azf button').forEach(b=>{b.disabled=!hasL.has(b.dataset.fk);b.classList.toggle('on',b.dataset.fk===k)});
   $$('#csf button').forEach(b=>b.classList.toggle('on',b.dataset.fc===cp));
-  const on=$('#azf button.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  const on=$('#azf button.on'),az=$('#azf');if(on&&az)az.scrollLeft=on.offsetLeft-az.clientWidth/2+on.offsetWidth/2;
   $('#fR').value=ci;$('#fP').disabled=ci<=0;$('#fN').disabled=ci>=fl.L.length-1;
 }
-function flowGo(i){i=Math.max(0,Math.min(i,fl.L.length-1));if(i!==fl.ci){fl.ci=i;drawFlow()}}
+function drawFlow(){placeCovers(fl.ci);flowInfo(fl.ci)}
+function flowGo(i,force){i=Math.max(0,Math.min(i,fl.L.length-1));if(i!==fl.ci||force){fl.ci=i;drawFlow()}}
 function zoom(id){const x=games.find(y=>y.id===id);if(!x)return;curId=id;$('#zImg').innerHTML=coverHTML(x).replace(' loading="lazy"','');$('#zTit').textContent=x.titre;open('#mZoom')}
 $('#zDet').addEventListener('click',()=>openDet(curId));
 $('#list').addEventListener('click',e=>{
@@ -587,12 +591,26 @@ $('#list').addEventListener('click',e=>{
   const c=e.target.closest('[data-fc]');if(c){const i=fl.L.findIndex(x=>x.plateforme===c.dataset.fc);if(i>=0)flowGo(i);return}
   const k=e.target.closest('[data-fk]');if(k){const cp=fl.L[fl.ci]?.plateforme;let i=fl.L.findIndex(x=>x.plateforme===cp&&letterOf(x.titre)===k.dataset.fk);if(i<0)i=fl.L.findIndex(x=>letterOf(x.titre)===k.dataset.fk);if(i>=0)flowGo(i);return}
   if(e.target.closest('#fP'))return flowGo(fl.ci-1);if(e.target.closest('#fN'))return flowGo(fl.ci+1);
-  const f=e.target.closest('.fi');if(f){const i=+f.dataset.fi;if(i===fl.ci)zoom(fl.L[i].id);else flowGo(i)}
+  const f=e.target.closest('.fi');if(f){if(performance.now()-(fl.dragEnd||0)<400)return;const i=+f.dataset.fi;if(i===fl.ci)zoom(fl.L[i].id);else flowGo(i)}
 },true);
 $('#list').addEventListener('input',e=>{if(e.target.id==='fR')flowGo(+e.target.value)});
-let fx=null,fy=null;
-$('#list').addEventListener('touchstart',e=>{if(!e.target.closest('#stage'))return;fx=e.touches[0].clientX;fy=e.touches[0].clientY},{passive:true});
-$('#list').addEventListener('touchend',e=>{if(fx===null)return;const dx=e.changedTouches[0].clientX-fx,dy=e.changedTouches[0].clientY-fy;fx=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){const n=Math.max(1,Math.round(Math.abs(dx)/(fw()*.35)));flowGo(fl.ci+(dx<0?n:-n))}},{passive:true});
+let fd=null;
+$('#list').addEventListener('pointerdown',e=>{const st=e.target.closest('#stage');if(!st||(e.pointerType==='mouse'&&e.button!==0))return;
+  fd={x:e.clientX,y:e.clientY,pos:fl.ci,lx:e.clientX,lt:performance.now(),v:0,moved:false,id:e.pointerId,st,last:fl.ci}});
+$('#list').addEventListener('pointermove',e=>{
+  if(!fd||e.pointerId!==fd.id)return;const dx=e.clientX-fd.x,dy=e.clientY-fd.y;
+  if(!fd.moved){if(Math.abs(dx)<7&&Math.abs(dy)<7)return;if(Math.abs(dy)>Math.abs(dx)){fd=null;return}
+    fd.moved=true;fd.st.classList.add('drag');try{fd.st.setPointerCapture(e.pointerId)}catch(_){}}
+  const n=fl.L.length,W=fw();let p=fd.pos-dx/(W*.42);
+  if(p<0)p*=.3;if(p>n-1)p=n-1+(p-(n-1))*.3;
+  const now=performance.now(),dt=Math.max(1,now-fd.lt);fd.v=.7*fd.v+.3*((e.clientX-fd.lx)/dt);fd.lx=e.clientX;fd.lt=now;
+  fd.p=p;placeCovers(p);const r=Math.max(0,Math.min(n-1,Math.round(p)));if(r!==fd.last){fd.last=r;flowInfo(r)}
+});
+const fEnd=e=>{if(!fd||e.pointerId!==fd.id)return;const d=fd;fd=null;if(!d.moved)return;
+  d.st.classList.remove('drag');fl.dragEnd=performance.now();
+  const W=fw(),target=Math.round((d.p??d.pos)-d.v*160/(W*.42));
+  requestAnimationFrame(()=>flowGo(target,true))};
+$('#list').addEventListener('pointerup',fEnd);$('#list').addEventListener('pointercancel',fEnd);
 document.addEventListener('keydown',e=>{if($('#sV').value!=='flow'||document.querySelector('.modal.on')||e.target.matches('input:not([type=range]),select'))return;if(e.key==='ArrowRight'){e.preventDefault();flowGo(fl.ci+1)}if(e.key==='ArrowLeft'){e.preventDefault();flowGo(fl.ci-1)}});
 addEventListener('resize',()=>{if($('#sV').value==='flow')drawFlow()});
 
